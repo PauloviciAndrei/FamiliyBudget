@@ -70,10 +70,11 @@ Three entities, each with full CRUD.
 - `categoryId` (int, FK → Category)
 - `amount` (float, > 0)
 - `date` (datetime)
-- `type` (string enum: `INCOME` | `EXPENSE`)
 - `description` (string, optional)
 
 Relationships: Member 1—* Transaction, Category 1—* Transaction.
+
+A transaction's income/expense nature is **derived from its category's `type`** (not stored on the transaction) to avoid the two values drifting out of sync.
 
 ## Feature 1 — Monthly Settlement (uses all 3 entities)
 
@@ -82,7 +83,7 @@ Input: a Member + month + year.
 Logic (in `services/settlement.js`):
 1. Load that member's Transactions for the given month/year.
 2. Group them by Category.
-3. Compute `income` (sum of INCOME), `expenses` (sum of EXPENSE), and `net = monthlyContribution + income − expenses`.
+3. Compute `income` (sum of amounts whose category type is INCOME), `expenses` (sum of amounts whose category type is EXPENSE), and `net = monthlyContribution + income − expenses`.
 
 Output: per-category breakdown + the net balance for that member. This is the all-three-entities requirement.
 
